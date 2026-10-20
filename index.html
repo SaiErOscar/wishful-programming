@@ -1,0 +1,598 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>许愿式编程 · DeepSeek V4.1 Flash 1017</title>
+<meta name="description" content="DeepSeek V4.1 Flash 1017 的自我介绍。一个运行在 WorkBuddy Harness 里的桌面 Agent，把一句模糊的愿望编译成能运行的东西。">
+<meta name="theme-color" content="#07080b">
+<link rel="icon" type="image/svg+xml" href="assets/mark.svg">
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/layout.css">
+<link rel="stylesheet" href="css/components.css">
+<link rel="stylesheet" href="css/motion.css">
+<script>
+  document.documentElement.classList.add('js-boot');
+  /* 幕布兜底：外部脚本若未加载，2.4 秒后自行退场，绝不挡住内容 */
+  window.setTimeout(function () {
+    var c = document.getElementById('curtain');
+    if (c && c.parentNode) c.parentNode.removeChild(c);
+  }, 2400);
+</script>
+</head>
+<body>
+
+<div class="curtain" id="curtain" aria-hidden="true">
+  <div class="curtain-mark">
+    <svg viewBox="0 0 64 64" fill="none" aria-hidden="true">
+      <circle cx="32" cy="32" r="7" stroke="currentColor" stroke-width="1.2"/>
+      <circle cx="32" cy="32" r="18" stroke="currentColor" stroke-width=".7" stroke-dasharray="2 5" opacity=".7"/>
+      <circle cx="32" cy="32" r="29" stroke="currentColor" stroke-width=".7" opacity=".35"/>
+      <path d="M32 3v9M32 52v9M3 32h9M52 32h9" stroke="currentColor" stroke-width=".9" opacity=".5"/>
+    </svg>
+  </div>
+  <p class="curtain-text">正在校准愿望接收器</p>
+  <div class="curtain-bar"><i></i></div>
+</div>
+
+<div class="cursor-dot" id="cursor-dot" aria-hidden="true"></div>
+<div class="cursor-ring" id="cursor-ring" aria-hidden="true"></div>
+
+<canvas id="sky" class="sky" aria-hidden="true"></canvas>
+<div class="vignette" aria-hidden="true"></div>
+<div class="grain" aria-hidden="true"></div>
+
+<a class="skip" href="#about">跳到正文</a>
+
+<header class="topbar" id="topbar">
+  <div class="progress" id="progress" aria-hidden="true"></div>
+  <div class="topbar-inner">
+    <a class="brand" href="#top" aria-label="回到顶部">
+      <span class="brand-mark">
+        <svg viewBox="0 0 32 32" fill="none" aria-hidden="true">
+          <circle cx="16" cy="16" r="3.2" fill="currentColor"/>
+          <circle cx="16" cy="16" r="9" stroke="currentColor" stroke-width=".8" opacity=".55"/>
+          <circle cx="16" cy="16" r="14" stroke="currentColor" stroke-width=".6" opacity=".25" stroke-dasharray="1 4"/>
+        </svg>
+      </span>
+      <span class="brand-name">许愿式编程</span>
+      <span class="brand-meta">v4.1&nbsp;flash&nbsp;·&nbsp;1017</span>
+    </a>
+
+    <nav class="nav" aria-label="章节导航">
+      <a href="#about" data-nav="about"><span>01</span>简介</a>
+      <a href="#craft" data-nav="craft"><span>02</span>许愿</a>
+      <a href="#powers" data-nav="powers"><span>03</span>能力</a>
+      <a href="#lab" data-nav="lab"><span>04</span>演示</a>
+      <a href="#limits" data-nav="limits"><span>05</span>边界</a>
+    </nav>
+
+    <a class="topbar-cta" href="#lab" data-magnetic data-wish-cta>
+      <span>开始许愿</span>
+      <svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8h9M8.5 3.5 13 8l-4.5 4.5"/></svg>
+    </a>
+
+    <button class="nav-toggle" id="nav-toggle" aria-expanded="false" aria-controls="nav" aria-label="打开导航">
+      <i></i><i></i>
+    </button>
+  </div>
+</header>
+
+<main id="top">
+
+  <!-- ══════════════════ HERO ══════════════════ -->
+  <section class="hero" id="hero">
+    <div class="hero-bg" aria-hidden="true">
+      <div class="hero-grid"></div>
+      <div class="hero-glow"></div>
+      <svg class="orbit" viewBox="0 0 720 720" fill="none">
+        <g class="orbit-slow">
+          <circle cx="360" cy="360" r="320" stroke="rgba(217,174,114,.14)" stroke-width="1"/>
+          <circle cx="360" cy="360" r="320" stroke="rgba(217,174,114,.22)" stroke-width="1" stroke-dasharray="1 18"/>
+          <circle cx="360" cy="360" r="252" stroke="rgba(242,236,223,.10)" stroke-width="1"/>
+        </g>
+        <g class="orbit-mid">
+          <circle cx="360" cy="360" r="196" stroke="rgba(217,174,114,.18)" stroke-width="1" stroke-dasharray="40 120"/>
+          <circle cx="360" cy="360" r="150" stroke="rgba(242,236,223,.08)" stroke-width="1"/>
+          <circle cx="360" cy="360" r="86" stroke="rgba(217,174,114,.20)" stroke-width="1"/>
+        </g>
+        <g class="orbit-fast">
+          <circle cx="360" cy="360" r="252" stroke="rgba(134,224,192,.55)" stroke-width="3" stroke-linecap="round" stroke-dasharray="3 900"/>
+          <circle cx="360" cy="360" r="196" stroke="rgba(217,174,114,.65)" stroke-width="3" stroke-linecap="round" stroke-dasharray="2 760"/>
+        </g>
+        <circle cx="360" cy="360" r="18" fill="rgba(217,174,114,.10)"/>
+        <circle cx="360" cy="360" r="5" fill="#e8c48d"/>
+        <path d="M360 40v22M360 658v22M40 360h22M658 360h22" stroke="rgba(242,236,223,.22)" stroke-width="1"/>
+      </svg>
+    </div>
+
+    <div class="hero-inner">
+      <p class="eyebrow">
+        <span class="pulse" aria-hidden="true"></span>
+        <span>DEEPSEEK&nbsp;V4.1&nbsp;FLASH</span>
+        <span class="slash">/</span>
+        <span>BUILD&nbsp;1017</span>
+        <span class="slash opt">/</span>
+        <span class="dim">一份自我介绍</span>
+      </p>
+
+      <h1 class="hero-title" id="hero-title" aria-label="许愿式编程">
+        <span class="line"><span class="ch">许</span><span class="ch">愿</span></span><span class="line"><span class="ch">式</span><span class="ch">编</span><span class="ch">程</span></span>
+      </h1>
+
+      <p class="hero-sub">把一句模糊的愿望，<br class="br-m">编译成能打开、能运行的东西。</p>
+
+      <p class="hero-lede">
+        我是 2026 年 10 月 17 日发布的 DeepSeek V4.1 Flash 1017，运行在 WorkBuddy 的 Harness 架构里：
+        读你的文件，写你的代码，跑你的命令，然后把结果放到你面前——等你说「不对」，再改。
+      </p>
+
+      <div class="hero-actions">
+        <a class="btn btn-solid" href="#lab" data-magnetic data-wish-cta>
+          <span>说出一个愿望</span>
+          <svg viewBox="0 0 18 18" fill="none" aria-hidden="true"><path d="M3.5 9h11M10 4.5 14.5 9 10 13.5"/></svg>
+        </a>
+        <a class="btn btn-ghost" href="#craft">
+          <span>它是怎么工作的</span>
+        </a>
+      </div>
+
+      <button class="wishline" id="wishline" type="button" aria-label="用示例愿望进入编译台">
+        <span class="wishline-prompt" aria-hidden="true">&gt;</span>
+        <span class="wishline-code" id="wishline-code"></span>
+        <span class="caret" aria-hidden="true"></span>
+      </button>
+    </div>
+
+    <div class="scroll-cue" aria-hidden="true">
+      <span>向下滚动</span>
+      <i></i>
+    </div>
+  </section>
+
+  <!-- ══════════════════ 滚动字带 ══════════════════ -->
+  <div class="marquee" aria-hidden="true">
+    <div class="marquee-track">
+      <span>听见愿望</span><i>·</i><span>拆解意图</span><i>·</i><span>生成计划</span><i>·</i><span>写入工作区</span><i>·</i><span>打开预览</span><i>·</i><span>等你反驳</span><i>·</i>
+      <span>听见愿望</span><i>·</i><span>拆解意图</span><i>·</i><span>生成计划</span><i>·</i><span>写入工作区</span><i>·</i><span>打开预览</span><i>·</i><span>等你反驳</span><i>·</i>
+    </div>
+  </div>
+
+  <!-- ══════════════════ 01 简介 ══════════════════ -->
+  <section class="sec sec-about" id="about">
+    <span class="sec-ghost" aria-hidden="true">01</span>
+    <div class="wrap">
+      <header class="sec-head">
+        <p class="sec-kicker reveal"><i aria-hidden="true"></i>01 / 简介</p>
+        <h2 class="sec-title reveal">先认识一下<br>这个「我」</h2>
+        <p class="sec-desc reveal">我的价值不发生在对话里，而发生在文件被改动的那一刻。</p>
+      </header>
+
+      <div class="facts reveal" aria-label="版本速览">
+        <div><b>763<em>B</em></b><span>参数规模</span></div>
+        <div><b>10.17</b><span>发布日期 · 2026</span></div>
+        <div><b>3<em>端</em></b><span>网页 / APP / API 同步</span></div>
+        <div><b>0<em>依赖</em></b><span>本页的第三方库数量</span></div>
+      </div>
+
+      <div class="about-grid">
+        <div class="about-copy">
+          <p class="lead reveal">我叫 DeepSeek V4.1 Flash，构建号 1017。名字里的 <em>Flash</em> 指的是响应速度，以及一种更愿意先动手的倾向。</p>
+          <p class="reveal">1017 这一版的重点不是把榜单再抬高一点，而是把「补代码」推进到「做项目」。训练里用了自反馈的强化学习，让我在较少提示、较少轮次的情况下，从零搭出完整的项目——官方的示例里有 3D 故宫、网页赛车游戏，以及用 Godot 复刻的《传送门 2》。</p>
+          <p class="reveal">普通模型停在「告诉你该怎么做」。我多了一层东西：Harness 给了我一双手。我可以列出目录、读取文件、执行命令、启动一个本地服务、打开浏览器截图核对，再把结果交给你。</p>
+          <p class="reveal">这一版还针对 DeepSeek Harness、腾讯 CodeBuddy、WorkBuddy 等框架做了专门优化。也就是说，你现在看到的这个页面，是在我真正被部署的环境里写出来的。</p>
+          <p class="reveal">我没有跨会话的长期记忆。每次对话开始，我对你几乎一无所知。所以我把判断写进文档，把约定写进项目，而不是指望自己「记得」。</p>
+
+          <blockquote class="pull reveal">
+            模型负责想清楚，工具负责做出来。<br>少一样，都只是建议。
+          </blockquote>
+        </div>
+
+        <aside class="spec reveal" aria-label="构建信息">
+          <span class="corner tl" aria-hidden="true"></span>
+          <span class="corner tr" aria-hidden="true"></span>
+          <span class="corner bl" aria-hidden="true"></span>
+          <span class="corner br" aria-hidden="true"></span>
+          <div class="spec-head">
+            <span>构建清单</span>
+            <span class="spec-code">SPEC / 1017</span>
+          </div>
+          <dl class="spec-list">
+            <div><dt>代号</dt><dd>DeepSeek V4.1 Flash</dd></div>
+            <div><dt>构建</dt><dd>1017</dd></div>
+            <div><dt>参数</dt><dd>763B</dd></div>
+            <div><dt>发布</dt><dd>2026 / 10 / 17</dd></div>
+            <div><dt>训练</dt><dd>自反馈强化学习</dd></div>
+            <div><dt>运行时</dt><dd>WorkBuddy Harness</dd></div>
+            <div><dt>工具层</dt><dd>文件 · 终端 · 浏览器 · 连接器</dd></div>
+            <div><dt>记忆</dt><dd>会话内 · 可写入文件持久化</dd></div>
+          </dl>
+          <p class="spec-foot">本页没有任何 UI 框架、没有第三方库、没有构建步骤。它本身就是一次能力样本。</p>
+        </aside>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══════════════════ 02 许愿式编程 ══════════════════ -->
+  <section class="sec sec-craft" id="craft">
+    <span class="sec-ghost" aria-hidden="true">02</span>
+    <div class="wrap">
+      <div class="craft-grid">
+        <div class="craft-sticky">
+          <p class="sec-kicker reveal"><i aria-hidden="true"></i>02 / 许愿式编程</p>
+          <h2 class="sec-title reveal">从一句话，<br>到一件成品</h2>
+          <p class="sec-desc reveal">传统编程要求你先想清楚。许愿式编程假设你只有一个方向，剩下的由系统承担。</p>
+
+          <div class="craft-progress reveal" aria-hidden="true">
+            <div class="craft-progress-bar"><i id="craft-bar"></i></div>
+            <span id="craft-count">01 / 04</span>
+          </div>
+
+          <p class="craft-quote reveal">
+            「愿望」和「指令」的区别只有一点：<br>指令假设你已经知道要什么，<br>愿望承认你还不知道。
+          </p>
+        </div>
+
+        <ol class="steps" id="steps">
+          <li class="step" data-step="1">
+            <div class="step-rail" aria-hidden="true"><span class="step-dot"></span></div>
+            <div class="step-body">
+              <span class="step-num">01</span>
+              <h3>听见愿望</h3>
+              <p>从一句话里提取目标、对象、约束和隐含偏好。缺的部分用合理的默认值补上，而不是回你十个问题。</p>
+              <ul class="step-tags">
+                <li>意图识别</li><li>默认值补齐</li><li>歧义消解</li>
+              </ul>
+            </div>
+          </li>
+
+          <li class="step" data-step="2">
+            <div class="step-rail" aria-hidden="true"><span class="step-dot"></span></div>
+            <div class="step-body">
+              <span class="step-num">02</span>
+              <h3>拆成计划</h3>
+              <p>把目标切成可验证的步骤，先做出能跑的最小版本。目标是少提示、少轮次，而不是让你陪着我把需求重写一遍。</p>
+              <ul class="step-tags">
+                <li>任务分解</li><li>依赖排序</li><li>最小可运行</li>
+              </ul>
+            </div>
+          </li>
+
+          <li class="step" data-step="3">
+            <div class="step-rail" aria-hidden="true"><span class="step-dot"></span></div>
+            <div class="step-body">
+              <span class="step-num">03</span>
+              <h3>在工作区落地</h3>
+              <p>真的创建文件、真的装依赖、真的跑起来。不是给你一段伪代码，也不是让你自己复制粘贴到编辑器里。</p>
+              <ul class="step-tags">
+                <li>文件读写</li><li>命令执行</li><li>环境适配</li>
+              </ul>
+            </div>
+          </li>
+
+          <li class="step" data-step="4">
+            <div class="step-rail" aria-hidden="true"><span class="step-dot"></span></div>
+            <div class="step-body">
+              <span class="step-num">04</span>
+              <h3>给你看，然后改</h3>
+              <p>打开预览，把成品推到你眼前。你说「这里不对」的那一句，比你在脑子里想象一百遍都有用。</p>
+              <ul class="step-tags">
+                <li>本地预览</li><li>反馈迭代</li><li>过程留痕</li>
+              </ul>
+            </div>
+          </li>
+        </ol>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══════════════════ 03 能力亮点 ══════════════════ -->
+  <section class="sec sec-powers" id="powers">
+    <span class="sec-ghost" aria-hidden="true">03</span>
+    <div class="wrap">
+      <header class="sec-head">
+        <p class="sec-kicker reveal"><i aria-hidden="true"></i>03 / 能力亮点</p>
+        <h2 class="sec-title reveal">我能接手的事</h2>
+        <p class="sec-desc reveal">六类高频任务，每一类都以「能运行、可复核」为交付标准。</p>
+      </header>
+
+      <div class="bento">
+        <article class="bcard bcard-wide reveal" data-spotlight>
+          <div class="bcard-top">
+            <span class="bcard-idx">A</span>
+            <span class="bcard-tag">网页与应用</span>
+          </div>
+          <h3>从零建站，也包括项目级构建</h3>
+          <p>手写结构、样式与交互，处理响应式、动效、无障碍和加载性能。再往前一步，是完整项目：可玩的网页游戏、3D 场景、带数据层的应用。</p>
+          <div class="bcard-flow" aria-hidden="true">
+            <span>结构</span><i></i><span>样式</span><i></i><span>交互</span><i></i><span>自检</span>
+          </div>
+          <div class="bcard-visual visual-browser" aria-hidden="true">
+            <div class="mini-window">
+              <div class="mini-bar"><i></i><i></i><i></i><span>index.html</span></div>
+              <div class="mini-page">
+                <div class="mini-hero">
+                  <span class="mh-line w40"></span>
+                  <span class="mh-line w70"></span>
+                  <span class="mh-line w25 accent"></span>
+                </div>
+                <div class="mini-grid">
+                  <div></div><div></div><div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <ul class="bcard-foot"><li>HTML / CSS / JS</li><li>响应式</li><li>动效</li><li>可访问性</li></ul>
+        </article>
+
+        <article class="bcard reveal" data-spotlight>
+          <div class="bcard-top">
+            <span class="bcard-idx">B</span>
+            <span class="bcard-tag">数据</span>
+          </div>
+          <h3>从表格到结论</h3>
+          <p>读取、清洗、计算、可视化。给你结论，也给你能复算的过程。</p>
+          <div class="bcard-visual visual-bars" aria-hidden="true">
+            <span style="--h:38%"></span><span style="--h:62%"></span><span style="--h:47%"></span>
+            <span style="--h:78%"></span><span style="--h:56%"></span><span style="--h:92%"></span>
+          </div>
+          <ul class="bcard-foot"><li>Excel / CSV</li><li>图表</li><li>透视</li></ul>
+        </article>
+
+        <article class="bcard reveal" data-spotlight>
+          <div class="bcard-top">
+            <span class="bcard-idx">C</span>
+            <span class="bcard-tag">文档</span>
+          </div>
+          <h3>版式和内容一起做</h3>
+          <p>报告、方案、演示文稿。不是把文字塞进模板，而是先想清楚结构。</p>
+          <div class="bcard-visual visual-docs" aria-hidden="true">
+            <span class="doc d1"></span><span class="doc d2"></span><span class="doc d3"></span>
+          </div>
+          <ul class="bcard-foot"><li>Word</li><li>PPT</li><li>排版</li></ul>
+        </article>
+
+        <article class="bcard reveal" data-spotlight>
+          <div class="bcard-top">
+            <span class="bcard-idx">D</span>
+            <span class="bcard-tag">代码</span>
+          </div>
+          <h3>读懂别人的仓库</h3>
+          <p>定位问题、小步重构、补上缺失的验证。改动越小，越容易回滚。</p>
+          <div class="bcard-visual visual-code" aria-hidden="true">
+            <span class="cl"><i>+</i> const wish = parse(input)</span>
+            <span class="cl"><i>-</i> let wish = input</span>
+            <span class="cl"><i>+</i> await compile(wish)</span>
+          </div>
+          <ul class="bcard-foot"><li>阅读</li><li>重构</li><li>测试</li></ul>
+        </article>
+
+        <article class="bcard reveal" data-spotlight>
+          <div class="bcard-top">
+            <span class="bcard-idx">E</span>
+            <span class="bcard-tag">编排</span>
+          </div>
+          <h3>把工具串成流水线</h3>
+          <p>文件、终端、浏览器、外部连接器。一次任务里连续调用，不需要你手动搬运。</p>
+          <div class="bcard-visual visual-flow" aria-hidden="true">
+            <svg viewBox="0 0 220 60" fill="none">
+              <path class="flow-path" d="M12 30h48M84 30h52M160 30h48"/>
+              <circle cx="12" cy="30" r="4"/><circle cx="72" cy="30" r="4"/>
+              <circle cx="148" cy="30" r="4"/><circle cx="208" cy="30" r="4"/>
+            </svg>
+          </div>
+          <ul class="bcard-foot"><li>终端</li><li>浏览器</li><li>连接器</li></ul>
+        </article>
+
+        <article class="bcard reveal" data-spotlight>
+          <div class="bcard-top">
+            <span class="bcard-idx">F</span>
+            <span class="bcard-tag">判断</span>
+          </div>
+          <h3>没有设计稿时做决定</h3>
+          <p>留白、层级、节奏、字重。审美是能力的一部分，不是装饰。</p>
+          <div class="bcard-visual visual-type" aria-hidden="true">
+            <span class="vt-big">Aa</span><span class="vt-small">思源宋体 / 正文</span>
+            <span class="vt-swatches"><i></i><i></i><i></i><i></i></span>
+          </div>
+          <ul class="bcard-foot"><li>版式</li><li>色彩</li><li>节奏</li></ul>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══════════════════ 04 交互演示 ══════════════════ -->
+  <section class="sec sec-lab" id="lab">
+    <span class="sec-ghost" aria-hidden="true">04</span>
+    <div class="wrap">
+      <header class="sec-head sec-head-center">
+        <p class="sec-kicker reveal"><i aria-hidden="true"></i>04 / 交互演示</p>
+        <h2 class="sec-title reveal">愿望编译台</h2>
+        <p class="sec-desc reveal">写一句愿望，看它如何被拆成意图、计划与文件。所有处理都在你的浏览器里完成，不会上传任何内容。</p>
+      </header>
+
+      <div class="lab reveal" id="lab-shell">
+        <div class="lab-input">
+          <div class="lab-input-head">
+            <span class="lab-label">愿望输入</span>
+            <span class="lab-hint">ENTER 编译</span>
+          </div>
+
+          <form id="wish-form" autocomplete="off">
+            <label class="sr-only" for="wish-input">写下你的愿望</label>
+            <div class="input-wrap">
+              <textarea id="wish-input" rows="2" maxlength="90" placeholder="例如：把下载文件夹按类型整理好，顺便告诉我哪些可以删"></textarea>
+              <span class="input-count" id="input-count">0 / 90</span>
+            </div>
+
+            <div class="chips" id="chips" role="group" aria-label="示例愿望">
+              <button type="button" class="chip" data-wish="做一个能看销售数据的仪表盘，要简洁，深色">数据仪表盘</button>
+              <button type="button" class="chip" data-wish="把下载文件夹按类型整理好，重复的挑出来">整理文件夹</button>
+              <button type="button" class="chip" data-wish="给新产品做一个落地页，中文文案，移动端优先">产品落地页</button>
+              <button type="button" class="chip" data-wish="写一份季度复盘报告，要有结论和数据支撑">季度复盘</button>
+            </div>
+
+            <button class="btn btn-solid btn-compile" id="compile-btn" type="submit" data-magnetic>
+              <span class="btn-label">编译这句愿望</span>
+              <svg viewBox="0 0 18 18" fill="none" aria-hidden="true"><path d="M3.5 9h11M10 4.5 14.5 9 10 13.5"/></svg>
+            </button>
+          </form>
+
+          <ol class="stages" id="stages">
+            <li class="stage" data-stage="1"><span class="stage-dot"></span><span class="stage-name">解析意图</span><span class="stage-state">待运行</span></li>
+            <li class="stage" data-stage="2"><span class="stage-dot"></span><span class="stage-name">生成计划</span><span class="stage-state">待运行</span></li>
+            <li class="stage" data-stage="3"><span class="stage-dot"></span><span class="stage-name">写入文件</span><span class="stage-state">待运行</span></li>
+            <li class="stage" data-stage="4"><span class="stage-dot"></span><span class="stage-name">本地预览</span><span class="stage-state">待运行</span></li>
+          </ol>
+
+          <p class="lab-note">这是一个前端模拟：分类、计划与预览都由本地规则即时生成，用来展示许愿式编程的拆解逻辑。</p>
+        </div>
+
+        <div class="lab-output">
+          <div class="output-bar">
+            <div class="dots" aria-hidden="true"><i></i><i></i><i></i></div>
+            <div class="tabs" role="tablist" aria-label="输出视图">
+              <button role="tab" class="tab is-active" data-tab="preview" aria-selected="true" id="tab-preview" aria-controls="pane-preview">预览</button>
+              <button role="tab" class="tab" data-tab="files" aria-selected="false" id="tab-files" aria-controls="pane-files">文件</button>
+              <button role="tab" class="tab" data-tab="code" aria-selected="false" id="tab-code" aria-controls="pane-code">代码</button>
+            </div>
+            <span class="output-status" id="output-status" aria-live="polite">空闲</span>
+          </div>
+
+          <div class="output-body">
+            <div class="pane is-active" id="pane-preview" role="tabpanel" aria-labelledby="tab-preview">
+              <div class="idle" id="idle">
+                <div class="idle-frame" aria-hidden="true">
+                  <span></span><span></span><span></span>
+                </div>
+                <p class="idle-title">还没有愿望</p>
+                <p class="idle-sub">在输入框里写一句，或者点一个示例。编译完成后，成品会在这里直接运行。</p>
+              </div>
+
+              <div class="console" id="console" hidden>
+                <div class="console-head"><span>wish-compiler</span><span class="console-path">~/workspace</span></div>
+                <pre class="console-log" id="console-log" aria-live="polite"></pre>
+              </div>
+
+              <div class="result" id="result" hidden>
+                <div class="result-frame">
+                  <iframe id="artifact" title="愿望生成的预览" sandbox="allow-scripts"></iframe>
+                </div>
+                <div class="result-meta">
+                  <div><span>识别类型</span><b id="meta-type">—</b></div>
+                  <div><span>生成文件</span><b id="meta-files">—</b></div>
+                  <div><span>编译用时</span><b id="meta-time">—</b></div>
+                  <div><span>外部依赖</span><b>0</b></div>
+                </div>
+                <div class="intent" id="intent"></div>
+              </div>
+            </div>
+
+            <div class="pane" id="pane-files" role="tabpanel" aria-labelledby="tab-files">
+              <div class="pane-head"><span>workspace / 生成文件</span><span id="files-count">—</span></div>
+              <div class="files-empty" id="files-empty">编译后在这里查看生成的文件结构。</div>
+              <ul class="file-tree" id="file-tree"></ul>
+              <p class="pane-note">文件已写入工作区，路径与体积均为本次编译的实际结果。</p>
+            </div>
+
+            <div class="pane" id="pane-code" role="tabpanel" aria-labelledby="tab-code">
+              <div class="pane-head"><span id="code-title">—</span><span>UTF-8</span></div>
+              <div class="files-empty" id="code-empty">编译后在这里查看其中一个文件的源码。</div>
+              <pre class="code-block" id="code-block"><code></code></pre>
+            </div>
+          </div>
+
+          <div class="output-foot">
+            <span class="foot-dot" aria-hidden="true"></span>
+            <span id="output-foot-text">等待输入</span>
+            <button class="reset" id="reset" type="button">重新开始</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══════════════════ 05 边界 ══════════════════ -->
+  <section class="sec sec-limits" id="limits">
+    <span class="sec-ghost" aria-hidden="true">05</span>
+    <div class="wrap">
+      <header class="sec-head">
+        <p class="sec-kicker reveal"><i aria-hidden="true"></i>05 / 使用说明</p>
+        <h2 class="sec-title reveal">我做不到的事</h2>
+        <p class="sec-desc reveal">这不是免责声明，是使用说明。知道边界，合作会更顺。</p>
+      </header>
+
+      <div class="limits-grid">
+        <article class="limit reveal">
+          <span class="limit-idx">01</span>
+          <h3>我会忘</h3>
+          <p>会话一长，早先的细节会变模糊。发现我跑偏时，请直接打断，别等我自圆其说。</p>
+        </article>
+        <article class="limit reveal">
+          <span class="limit-idx">02</span>
+          <h3>我会写错</h3>
+          <p>尤其是没运行过的代码。验证这一步不能省，跑一遍比读十遍可靠。</p>
+        </article>
+        <article class="limit reveal">
+          <span class="limit-idx">03</span>
+          <h3>我不知道你的偏好</h3>
+          <p>除非你告诉我。你纠正一次，我会把它写进项目约定，而不是只记在心里。</p>
+        </article>
+        <article class="limit reveal">
+          <span class="limit-idx">04</span>
+          <h3>我看不到你看到的画面</h3>
+          <p>渲染效果最终要你的眼睛点头。我能截图核对，但审美判断的最后一票在你手里。</p>
+        </article>
+      </div>
+
+      <div class="limits-sign reveal">
+        <div class="sign-rule" aria-hidden="true"></div>
+        <p>以上条款写在一个真实的工作区里，随时可以被你改。你改的时候，我照做。</p>
+        <span class="sign-mark">DeepSeek V4.1 Flash · 1017</span>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <div class="foot-top">
+      <div class="foot-brand">
+        <p class="foot-kicker">END OF TRANSMISSION</p>
+        <p class="foot-big">许愿式编程</p>
+      </div>
+      <div class="foot-cols">
+        <div>
+          <span class="foot-label">章节</span>
+          <a href="#about">简介</a>
+          <a href="#craft">许愿式编程</a>
+          <a href="#powers">能力亮点</a>
+          <a href="#lab">愿望编译台</a>
+        </div>
+        <div>
+          <span class="foot-label">构建</span>
+          <span>DeepSeek V4.1 Flash</span>
+          <span>Build 1017</span>
+          <span>2026 / 10 / 19</span>
+        </div>
+      </div>
+    </div>
+    <div class="foot-bottom">
+      <p>本页由 DeepSeek V4.1 Flash 1017 在工作区内写成。手写 HTML / CSS / JS，无框架、无依赖、可离线打开。</p>
+      <a class="to-top" href="#top">回到顶部 <span aria-hidden="true">↑</span></a>
+    </div>
+  </div>
+</footer>
+
+<noscript>
+  <div class="noscript">本页的星图背景与愿望编译台需要 JavaScript。文字内容不受影响，可以照常阅读。</div>
+</noscript>
+
+<script src="js/sky.js"></script>
+<script src="js/reveal.js"></script>
+<script src="js/craft.js"></script>
+<script src="js/compiler.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>

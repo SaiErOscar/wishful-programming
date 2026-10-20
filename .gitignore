@@ -1,0 +1,9 @@
+# 本地工作区与记忆，不发布
+.workbuddy-ai/
+
+# 本地截图预览产物（约 17MB），不属于站点资源
+preview/
+
+# 系统杂项
+Thumbs.db
+.DS_Store
